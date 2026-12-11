@@ -106,18 +106,96 @@ body {
 }
 */
 
+/* Paleta suave / pastel */
+:root {
+    --pastel-gold: #F3DA9B;
+    --pastel-gold-rgb: 243, 218, 155;
+    --pastel-green: #A3DDB8;
+    --pastel-green-rgb: 163, 221, 184;
+    --pastel-blue: #4F7DB0;
+    --card-bg: #1B1C21;
+    --card-border: rgba(255, 255, 255, 0.07);
+    --text-soft: #E8E4DC;
+    --text-muted: #C9C5BD;
+
+    /* Altura del banner: 25% de la pantalla, pero en móviles se ajusta
+       a la proporción del logo (646x224) para no dejar espacio vacío */
+    --header-height: min(25vh, calc(100vw / 2.5));
+}
+
+/* svh = altura "pequeña" del viewport: evita que el banner cambie de tamaño
+   cuando la barra de direcciones del móvil aparece/desaparece al hacer scroll */
+@supports (height: 1svh) {
+    :root {
+        --header-height: min(25svh, calc(100vw / 2.5));
+    }
+}
+
+/* Base responsive */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%; /* iOS no agranda el texto al girar la pantalla */
+    text-size-adjust: 100%;
+}
+
 /* CSS para el cuerpo de la página */
 body {
     margin: 0; /* Elimina el margen predeterminado del navegador */
     padding: 0;
     font-family: Arial, sans-serif;
+    line-height: 1.5;
     background-color: #000000; /* Fondo negro igual que las secciones */
+    overflow-wrap: break-word; /* Palabras largas no desbordan la pantalla */
+    -webkit-tap-highlight-color: transparent;
+}
+
+img,
+svg,
+canvas {
+    max-width: 100%;
+}
+
+/* Contorno visible al navegar con teclado */
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--pastel-gold);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+.whatsapp-bubble:focus-visible,
+.whatsapp-toggle:focus-visible {
+    border-radius: 999px;
+}
+
+/* Respeta la preferencia del sistema "reducir movimiento" */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+
+    .info-block:hover,
+    .whatsapp-bubble:hover,
+    .whatsapp-toggle:hover {
+        transform: none !important;
+    }
 }
 
 /* Contenedor principal que ocupa la cuarta parte superior de la pantalla */
 .header-container {
     width: 100%; /* Ocupa todo el ancho */
-    height: 25vh;
+    height: var(--header-height);
+    min-height: 100px;
     background-color: #000000; /* Fondo negro como en tu logo */
     position: fixed;
     top: 0;
@@ -147,201 +225,180 @@ body {
     padding: 20px;
 }
 
-/* Estilos para la sección de expedientes técnicos */
-.technical-files {
-    background-color: #000000; /* Fondo negro */
-    padding: 30px;
-    color: #FFFFFF; /* Título en blanco */
-    max-width: 1200px; /* Ancho máximo */
-    margin: 0 auto; /* Centrado horizontal */
-    margin-top: 25vh; /* Compensa la altura del banner fijo */
+/* ==========================================================
+   Bloques de información (tarjetas) — Mobile First
+   ========================================================== */
+.info-sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    max-width: 1200px;
+    margin: 0 auto;
+    margin-top: max(var(--header-height), 100px); /* Compensa la altura del banner fijo */
+    padding: 24px 14px 40px;
+    box-sizing: border-box;
 }
 
-.technical-files h3 {
-    font-size: 1.8em;
-    font-weight: bold;
-    margin: 0 0 15px 0;
-    color: #FFD700; /* Amarillo dorado */
-    text-align: center; /* Centrar el título */
+.info-block {
+    min-width: 0;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.technical-files ul {
-    margin-top: 15px;
-    margin-bottom: 0;
-    padding-left: 20px;
-    list-style-type: none;
+/* Variante destacada (Defensa Civil) */
+.info-block--alert {
+    background: linear-gradient(135deg, #26231C 0%, var(--card-bg) 65%);
+    border-color: rgba(var(--pastel-gold-rgb), 0.35);
 }
 
-.technical-files li {
-    color: #FFFFFF; /* Letra blanca */
-    font-weight: bold; /* Letra en negrita */
-    margin-bottom: 8px; /* Espacio entre cada ítem */
-    font-size: 1.1em; /* Tamaño de letra aumentado */
+.info-block-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: rgba(var(--pastel-gold-rgb), 0.14);
+    font-size: 22px;
+    margin-bottom: 16px;
 }
 
-/* Estilos para la sección de beneficios de renovar a tiempo */
-.renewal-benefits {
-    background-color: #000000; /* Fondo negro */
-    padding: 30px;
-    color: #FFFFFF; /* Título en blanco */
-    max-width: 1200px; /* Ancho máximo */
-    margin: 0 auto; /* Centrado horizontal */
-}
-
-.renewal-benefits h3 {
-    font-size: 1.8em;
-    font-weight: bold;
-    margin: 0 0 15px 0;
-    color: #FFD700; /* Amarillo dorado */
-    text-align: center; /* Centrar el título */
-}
-
-.renewal-benefits ul {
-    margin-top: 15px;
-    margin-bottom: 0;
-    padding-left: 20px;
-    list-style-type: none;
-}
-
-.renewal-benefits li {
-    color: #FFFFFF; /* Letra blanca */
-    font-weight: bold; /* Letra en negrita */
-    margin-bottom: 8px; /* Espacio entre cada ítem */
-    font-size: 1.1em; /* Tamaño de letra aumentado */
-}
-
-/* Estilos para la sección de defensa civil */
-.civil-defense {
-    background-color: #000000; /* Fondo negro */
-    padding: 30px;
-    color: #FFFFFF; /* Título en blanco */
-    max-width: 1200px; /* Ancho máximo */
-    margin: 0 auto; /* Centrado horizontal */
-}
-
-.civil-defense h3 {
-    font-size: 1.8em;
-    font-weight: bold;
-    margin: 0 0 15px 0;
-    color: #FFD700; /* Amarillo dorado */
-    text-align: center; /* Centrar el título */
-}
-
-.civil-defense .subtitle {
-    font-size: 1.3em;
-    font-weight: bold;
-    color: #FFFFFF;
-    text-align: center;
-    margin: 10px 0 20px 0;
-}
-
-.civil-defense .section-title {
+.info-block h3 {
     font-size: 1.2em;
     font-weight: bold;
-    color: #FFFFFF;
-    margin: 15px 0 10px 0;
+    line-height: 1.3;
+    color: var(--pastel-gold); /* Dorado pastel */
+    margin: 0 0 12px 0;
 }
 
-.civil-defense ul {
-    margin-top: 15px;
+.info-block .section-title {
+    font-size: 1em;
+    line-height: 1.6;
+    color: var(--text-soft);
+    margin: 0 0 12px 0;
+}
+
+.info-block ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.info-block li {
+    position: relative;
+    padding-left: 28px;
+    margin-bottom: 10px;
+    font-size: 1em;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+.info-block li:last-child {
     margin-bottom: 0;
-    padding-left: 20px;
-    list-style-type: none;
 }
 
-.civil-defense li {
-    color: #FFFFFF; /* Letra blanca */
-    font-weight: bold; /* Letra en negrita */
-    margin-bottom: 8px; /* Espacio entre cada ítem */
-    font-size: 1.1em; /* Tamaño de letra aumentado */
-}
-
-/* Estilos para el contenedor (simulando tu fondo negro) */
-.services {
-    background-color: #000000; /* Fondo negro */
-    padding: 30px;
-    color: #FFFFFF; /* Título en blanco */
-    max-width: 1200px; /* Ancho máximo */
-    margin: 0 auto; /* Centrado horizontal */
-}
-
-.services h3 {
-    font-size: 1.8em;
+/* Viñeta: check dentro de un círculo */
+.info-block li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 0.3em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: rgba(var(--pastel-green-rgb), 0.16);
+    color: var(--pastel-green);
+    font-size: 11px;
     font-weight: bold;
-    margin: 0 0 15px 0;
-    color: #FFD700; /* Amarillo dorado */
-    text-align: center; /* Centrar el título */
 }
 
-/* Estilos para la lista no ordenada (<ul>) */
-.services ul {
-    /* Elimina los márgenes predeterminados para una mejor alineación */
-    margin-top: 15px;
+/* Listas en columnas: una sola columna en pantallas estrechas */
+.info-block .info-block-list--cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    column-gap: 32px;
+    row-gap: 10px;
+}
+
+.info-block .info-block-list--cols li {
     margin-bottom: 0;
-    padding-left: 20px;
-    list-style-type: none;
 }
 
-/* Estilos para cada elemento de la lista (<li>) */
-.services li {
-    color: #FFFFFF; /* Letra blanca */
-    font-weight: bold; /* Letra en negrita */
-    margin-bottom: 8px; /* Espacio entre cada ítem */
-    font-size: 1.1em; /* Tamaño de letra aumentado */
+/* Efecto hover solo en dispositivos con puntero (no en táctiles) */
+@media (hover: hover) {
+    .info-block:hover {
+        transform: translateY(-4px);
+        border-color: rgba(var(--pastel-gold-rgb), 0.35);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    }
 }
 
-/* Estilos para la sección de elaboración de pozos a tierra */
-.electrical-systems-grounding {
-    background-color: #000000; /* Fondo negro */
-    padding: 30px;
-    color: #FFFFFF; /* Título en blanco */
-    max-width: 1200px; /* Ancho máximo */
-    margin: 0 auto; /* Centrado horizontal */
+@media (min-width: 768px) {
+    .info-sections {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        padding: 40px 20px 60px;
+    }
+
+    .info-block {
+        border-radius: 18px;
+        padding: 32px;
+    }
+
+    .info-block--wide {
+        grid-column: 1 / -1;
+    }
+
+    .info-block-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        font-size: 26px;
+        margin-bottom: 22px;
+    }
+
+    .info-block h3 {
+        font-size: 1.45em;
+        margin-bottom: 14px;
+    }
+
+    .info-block .section-title,
+    .info-block li {
+        font-size: 1.05em;
+    }
 }
 
-.electrical-systems-grounding h3 {
-    font-size: 1.8em;
-    font-weight: bold;
-    margin: 0 0 15px 0;
-    color: #FFD700; /* Amarillo dorado */
-    text-align: center; /* Centrar el título */
-}
-
-.electrical-systems-grounding ul {
-    margin-top: 15px;
-    margin-bottom: 0;
-    padding-left: 20px;
-    list-style-type: none;
-}
-
-.electrical-systems-grounding li {
-    color: #FFFFFF; /* Letra blanca */
-    font-weight: bold; /* Letra en negrita */
-    margin-bottom: 8px; /* Espacio entre cada ítem */
-    font-size: 1.1em; /* Tamaño de letra aumentado */
-}
-
-/* Estilos para el footer de contacto */
+/* ==========================================================
+   Footer de contacto — Mobile First
+   ========================================================== */
 .contact-footer {
-    background-color: #2B70B3; /* Azul del logo */
-    color: #FFFFFF; /* Letra blanca */
+    background-color: var(--pastel-blue); /* Azul del logo, suavizado */
+    color: #FFFFFF;
     text-align: center;
-    padding: 30px 20px;
+    /* Espacio inferior extra para que el botón flotante no tape el contenido */
+    padding: 28px 16px calc(96px + env(safe-area-inset-bottom, 0px));
     margin-top: 0;
 }
 
 .contact-footer h3 {
-    font-size: 1.8em;
-    font-weight: bold; /* Negrita */
-    margin: 0 0 15px 0;
-    color: #FFD700; /* Amarillo dorado para contraste */
+    font-size: 1.35em;
+    font-weight: bold;
+    margin: 0 0 12px 0;
+    color: var(--pastel-gold); /* Dorado pastel para contraste */
 }
 
 .contact-footer .contact-columns {
     display: flex;
-    justify-content: center;
-    gap: 60px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
     max-width: 1200px;
     margin: 0 auto;
 }
@@ -350,18 +407,216 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-}
-
-.contact-footer .contact-location {
-    font-size: 1.2em;
-    margin-top: 20px;
-    color: #FFFFFF;
-    font-weight: normal;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .contact-footer p {
-    font-size: 1.8em;
-    font-weight: bold; /* Negrita */
-    margin: 10px 0;
+    font-size: 1.25em;
+    font-weight: bold;
+    margin: 8px 0;
     color: #FFFFFF;
+}
+
+.contact-footer .contact-email {
+    font-size: 1em;
+    overflow-wrap: anywhere; /* Evita que el correo desborde la pantalla */
+}
+
+.contact-footer .contact-location {
+    font-size: 1em;
+    margin-top: 16px;
+    font-weight: normal;
+}
+
+.contact-footer a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.contact-footer a:hover {
+    color: var(--pastel-green); /* Verde pastel */
+    text-decoration: underline;
+}
+
+.contact-footer .contact-copyright {
+    font-size: 0.8em;
+    font-weight: normal;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.8);
+    max-width: 1200px;
+    margin: 20px auto 0;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+@media (min-width: 768px) {
+    .contact-footer {
+        padding: 36px 20px 30px;
+    }
+
+    .contact-footer h3 {
+        font-size: 1.8em;
+        margin-bottom: 15px;
+    }
+
+    .contact-footer .contact-columns {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 60px;
+    }
+
+    .contact-footer p {
+        font-size: 1.6em;
+        margin: 10px 0;
+    }
+
+    .contact-footer .contact-email {
+        font-size: 1.1em;
+    }
+
+    .contact-footer .contact-location {
+        font-size: 1.2em;
+        margin-top: 20px;
+    }
+
+    .contact-footer .contact-copyright {
+        font-size: 0.95em;
+        margin-top: 25px;
+        padding-top: 20px;
+    }
+}
+
+/* ==========================================================
+   WhatsApp flotante — Mobile First
+   En móvil: un solo botón que despliega los números.
+   En escritorio: los números siempre visibles.
+   ========================================================== */
+.whatsapp-float {
+    position: fixed;
+    /* env(): respeta el notch y la barra de inicio del iPhone */
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.whatsapp-float-list {
+    display: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    /* Móvil en horizontal: la lista no se sale de la pantalla */
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    padding: 4px; /* Deja ver la sombra de las burbujas */
+    margin: -4px;
+}
+
+.whatsapp-float.is-open .whatsapp-float-list {
+    display: flex;
+}
+
+.whatsapp-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: #25D366;
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.whatsapp-toggle:active {
+    transform: scale(0.95);
+}
+
+.whatsapp-toggle-close {
+    display: none;
+    font-size: 26px;
+    line-height: 1;
+}
+
+.whatsapp-float.is-open .whatsapp-toggle {
+    background-color: #1EBE5A;
+}
+
+.whatsapp-float.is-open .whatsapp-toggle-open {
+    display: none;
+}
+
+.whatsapp-float.is-open .whatsapp-toggle-close {
+    display: block;
+}
+
+.whatsapp-bubble {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px; /* Área táctil mínima recomendada */
+    padding: 6px 16px 6px 6px;
+    box-sizing: border-box;
+    background-color: #25D366;
+    color: #FFFFFF;
+    border-radius: 999px;
+    text-decoration: none;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.whatsapp-bubble-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+@media (hover: hover) {
+    .whatsapp-bubble:hover,
+    .whatsapp-toggle:hover {
+        background-color: #1EBE5A;
+        transform: translateY(-2px);
+    }
+}
+
+@media (min-width: 768px) {
+    .whatsapp-float {
+        right: calc(20px + env(safe-area-inset-right, 0px));
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .whatsapp-float-list {
+        display: flex;
+        gap: 10px;
+    }
+
+    .whatsapp-toggle {
+        display: none;
+    }
+
+    .whatsapp-bubble {
+        padding: 8px 18px 8px 8px;
+    }
+
+    .whatsapp-bubble-icon {
+        width: 36px;
+        height: 36px;
+    }
 }

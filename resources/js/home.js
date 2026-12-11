@@ -72,25 +72,36 @@ function initBannerAnimation() {
         uTexture: { value: null },
     };
 
+    let mesh = null;
+    let imgAspect = 1;
+
+    // Escala el plano para que la imagen quepa completa ("contain") en el área visible
+    const fitMesh = () => {
+        if (!mesh) return;
+
+        const margin = 0.92; // Pequeño margen para que el logo no toque los bordes
+        const visibleHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const visibleWidth = visibleHeight * camera.aspect;
+
+        let planeWidth, planeHeight;
+        if (visibleWidth / visibleHeight > imgAspect) {
+            planeHeight = visibleHeight * margin;
+            planeWidth = planeHeight * imgAspect;
+        } else {
+            planeWidth = visibleWidth * margin;
+            planeHeight = planeWidth / imgAspect;
+        }
+
+        mesh.scale.set(planeWidth, planeHeight, 1);
+    };
+
     // Load texture and create mesh
     const loader = new THREE.TextureLoader();
     loader.load(bannerUrl, (texture) => {
         uniforms.uTexture.value = texture;
+        imgAspect = texture.image.width / texture.image.height;
 
-        // Calculate aspect ratio to fit image properly
-        const imgAspect = texture.image.width / texture.image.height;
-        const containerAspect = container.clientWidth / container.clientHeight;
-
-        let planeWidth, planeHeight;
-        if (containerAspect > imgAspect) {
-            planeHeight = 1.8;
-            planeWidth = planeHeight * imgAspect;
-        } else {
-            planeWidth = 1.8 * containerAspect;
-            planeHeight = planeWidth / imgAspect;
-        }
-
-        const geometry = new THREE.PlaneGeometry(planeWidth, planeHeight, 64, 64);
+        const geometry = new THREE.PlaneGeometry(1, 1, 64, 64);
         const material = new THREE.ShaderMaterial({
             vertexShader,
             fragmentShader,
@@ -98,31 +109,67 @@ function initBannerAnimation() {
             transparent: true,
         });
 
-        const mesh = new THREE.Mesh(geometry, material);
+        mesh = new THREE.Mesh(geometry, material);
         scene.add(mesh);
+        fitMesh();
     });
 
-    // Resize handler
+    // Resize handler (también cubre el giro de pantalla en móvil)
     window.addEventListener('resize', () => {
         camera.aspect = container.clientWidth / container.clientHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(container.clientWidth, container.clientHeight);
+        fitMesh();
     });
+
+    // Si el usuario pidió "reducir movimiento", el rayo queda encendido y fijo
+    // (sin(t * 1.5) = 1  =>  t = PI / 3)
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     // Animation loop
     const clock = new THREE.Clock();
     function animate() {
         requestAnimationFrame(animate);
 
-        uniforms.uTime.value = clock.getElapsedTime();
+        uniforms.uTime.value = reducedMotion.matches ? Math.PI / 3 : clock.getElapsedTime();
         renderer.render(scene, camera);
     }
     animate();
 }
 
+// Botón flotante de WhatsApp (en móvil despliega/oculta los números)
+function initWhatsappFloat() {
+    const wrapper = document.getElementById('whatsapp-float');
+    const toggle = document.getElementById('whatsapp-toggle');
+    if (!wrapper || !toggle) return;
+
+    const setOpen = (open) => {
+        wrapper.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Cerrar contactos de WhatsApp' : 'Contáctanos por WhatsApp');
+    };
+
+    toggle.addEventListener('click', () => {
+        setOpen(!wrapper.classList.contains('is-open'));
+    });
+
+    // Cerrar al tocar fuera o al pulsar Escape
+    document.addEventListener('click', (event) => {
+        if (!wrapper.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setOpen(false);
+    });
+}
+
+function init() {
+    initBannerAnimation();
+    initWhatsappFloat();
+}
+
 // Initialize when DOM is ready
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initBannerAnimation);
+    document.addEventListener('DOMContentLoaded', init);
 } else {
-    initBannerAnimation();
+    init();
 }
